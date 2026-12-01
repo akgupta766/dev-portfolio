@@ -56,8 +56,8 @@ so far, the road ahead, proof in the form of certificates, and a way to get in t
 | | |
 | --- | --- |
 | **Runtime dependencies** | 3 — `next`, `react`, `react-dom` |
-| **Client components** | 5 — everything else is a server component |
-| **Prerendered pages** | 1 — the entire site |
+| **Client components** | 5 on the home page — everything else is a server component |
+| **Prerendered pages** | 2 — the home page and the custom 404 |
 | **Documents in the vault** | 6 certificates + 1 internship completion letter |
 | **Animation libraries** | 0 |
 | **Content files** | 1 — `src/data/profile.ts` |
@@ -75,10 +75,18 @@ so far, the road ahead, proof in the form of certificates, and a way to get in t
   </tr>
   <tr>
     <td>
-      <img src="docs/preview-roadmap.webp" alt="Currently learning section: a road-trip style MERN highway with a car marker at JavaScript" />
+      <img src="docs/preview-certificates.webp" alt="Certificate popup showing the Cisco CyberOps Associate certificate" />
     </td>
     <td>
-      <img src="docs/preview-certificates.webp" alt="Certificate popup showing the Cisco CyberOps Associate certificate" />
+      <img src="docs/preview-404.webp" alt="404 page: a glitching 404 above a wrong-turn road with a car" />
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src="docs/preview-500.webp" alt="500 page: a glitching 500 with a scrolling fault tape" />
+    </td>
+    <td>
+      <img src="docs/preview-roadmap.webp" alt="Currently learning section: a road-trip style MERN highway with a car marker at JavaScript" />
     </td>
   </tr>
 </table>
@@ -98,6 +106,9 @@ so far, the road ahead, proof in the form of certificates, and a way to get in t
   See [`cert-modal.tsx`](src/components/cert-modal.tsx).
 - **Road-trip roadmap** — a Gen-Z storytelling section: the MERN highway, a DevOps detour, AI side
   quests, and a "fast-forward to 2027" spoiler where the future is already shipped.
+- **Animated error pages** — a 404 with a glitching code and a car driving past a dead-end sign, a
+  500 with a fault tape and a working retry button, and a last-resort global error screen. All
+  motion respects `prefers-reduced-motion`. See [`error-screen.tsx`](src/components/error-screen.tsx).
 - **Typed content model** — jobs, education, certificates, and the roadmap are all typed objects in
   one file. Adding a certificate is a five-line edit.
 - **Responsive by construction** — the name can only wrap between words, never mid-word, at any
@@ -111,7 +122,7 @@ so far, the road ahead, proof in the form of certificates, and a way to get in t
 | Logo | Technology | Version | Role | Why it is here |
 | :---: | --- | --- | --- | --- |
 | <img src="https://cdn.simpleicons.org/nextdotjs/000000" width="22" height="22" alt="Next.js" /> | **Next.js** | 16.4.6 | Framework | App Router, React Server Components, static prerendering, Metadata API, `next/font`, `next/image`, and Turbopack builds. |
-| <img src="https://cdn.simpleicons.org/react/61DAFB" width="22" height="22" alt="React" /> | **React** | 19.3.0 | UI runtime | Server-first rendering. Only five components opt into the client bundle. |
+| <img src="https://cdn.simpleicons.org/react/61DAFB" width="22" height="22" alt="React" /> | **React** | 19.3.0 | UI runtime | Server-first rendering. Only a handful of components opt into the client bundle. |
 | <img src="https://cdn.simpleicons.org/typescript/3178C6" width="22" height="22" alt="TypeScript" /> | **TypeScript** | 5.x · strict | Language | Discriminated unions for timeline entries, roadmap stops, and certificate icons. Content errors fail the build. |
 | <img src="https://cdn.simpleicons.org/tailwindcss/06B6D4" width="22" height="22" alt="Tailwind CSS" /> | **Tailwind CSS** | 4.3.3 | Styling | CSS-first `@theme` tokens. No `tailwind.config.js`; the design system lives in `globals.css`. |
 | <img src="https://cdn.simpleicons.org/eslint/4B32C3" width="22" height="22" alt="ESLint" /> | **ESLint** | 9 | Code quality | Flat config with `eslint-config-next`; `npm run lint`. |
@@ -186,6 +197,7 @@ the interactive pieces opt into the client bundle:
 | Certifications | Client | Yes | Grid state plus the document popup. |
 | Navbar | Client | Yes | Mobile menu toggle and `aria-expanded`. |
 | Contact, Footer | Server | No | Links only. |
+| 404 / 500 | Mixed | Small | The 404 is static; the 500 is a client boundary. Both share `ErrorScreen`. |
 
 ### The page, as a story
 
@@ -381,6 +393,9 @@ by_opencode/
 │  ├─ app/
 │  │  ├─ layout.tsx        # fonts, metadata, Open Graph image
 │  │  ├─ page.tsx          # section composition + marquee
+│  │  ├─ not-found.tsx     # animated 404
+│  │  ├─ error.tsx         # animated 500 boundary
+│  │  ├─ global-error.tsx  # last-resort 500, inline styles
 │  │  ├─ globals.css       # design tokens, brutalist classes, keyframes
 │  │  └─ icon.png          # favicon
 │  ├─ components/
@@ -393,6 +408,8 @@ by_opencode/
 │  │  ├─ roadmap.tsx       # MERN highway story
 │  │  ├─ certifications.tsx# certificate grid
 │  │  ├─ cert-modal.tsx    # shared document popup
+│  │  ├─ error-screen.tsx  # shared 404 / 500 shell
+│  │  ├─ error-path.tsx    # live "GET /path → 404" line
 │  │  ├─ contact.tsx
 │  │  ├─ footer.tsx
 │  │  ├─ section.tsx       # numbered section shell
@@ -462,7 +479,7 @@ No hosting configuration is committed yet, which is why there is no live-demo ba
 ## Performance
 
 - **3 runtime dependencies.** No UI kit, icon package, animation library, or state manager.
-- **Static first.** The page is prerendered to HTML; only five components hydrate.
+- **Static first.** The page is prerendered to HTML; only a handful of components hydrate.
 - **Fonts self-hosted** through `next/font` — no render-blocking request to Google Fonts.
 - **Images optimized** — WebP documents (60–166 KB each), explicit dimensions, `sizes` on the
   modal image, and `priority` only on the hero portrait.

@@ -182,6 +182,130 @@ body {
   animation: nb-pulse 1.6s ease-out infinite;
 }
 
+/* ---------- error pages ---------- */
+
+/* chromatic-slice glitch: two coloured copies of the code hide behind the
+   black text, then tear sideways in short bursts */
+.err-glitch {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  color: #000;
+}
+
+.err-glitch::before,
+.err-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.err-glitch::before {
+  color: var(--color-nbpink);
+  animation: err-slice-a 3.4s steps(1, end) infinite;
+}
+
+.err-glitch::after {
+  color: var(--color-nbblue);
+  animation: err-slice-b 2.8s steps(1, end) infinite;
+}
+
+.err-glitch[data-tone="crash"]::before {
+  color: var(--color-nborange);
+}
+
+.err-glitch[data-tone="crash"]::after {
+  color: var(--color-nbpink);
+}
+
+@keyframes err-slice-a {
+  0%,
+  84%,
+  100% {
+    transform: translate(-4px, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  85% {
+    transform: translate(-12px, 4px);
+    clip-path: inset(10% 0 58% 0);
+  }
+  87% {
+    transform: translate(8px, -5px);
+    clip-path: inset(54% 0 12% 0);
+  }
+  89% {
+    transform: translate(-6px, 2px);
+    clip-path: inset(30% 0 42% 0);
+  }
+  91% {
+    transform: translate(-4px, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes err-slice-b {
+  0%,
+  76%,
+  100% {
+    transform: translate(4px, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  77% {
+    transform: translate(11px, -3px);
+    clip-path: inset(16% 0 54% 0);
+  }
+  79% {
+    transform: translate(-9px, 5px);
+    clip-path: inset(62% 0 8% 0);
+  }
+  81% {
+    transform: translate(5px, 1px);
+    clip-path: inset(40% 0 28% 0);
+  }
+  83% {
+    transform: translate(4px, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* the wrong-turn road */
+.err-road {
+  background-image: linear-gradient(to right, #000 55%, transparent 0);
+  background-size: 28px 3px;
+  background-repeat: repeat-x;
+  animation: err-road-move 0.8s linear infinite;
+}
+
+@keyframes err-road-move {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -28px;
+  }
+}
+
+.err-car {
+  left: 0;
+  animation: err-drive 6s linear infinite;
+}
+
+@keyframes err-drive {
+  from {
+    left: -80px;
+  }
+  to {
+    left: calc(100% + 80px);
+  }
+}
+
+/* the 500 fault tape runs a little faster than the homepage marquee */
+.err-tape {
+  animation-duration: 16s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -194,6 +318,17 @@ body {
   }
   .nb-pulse {
     animation: none;
+  }
+  .err-glitch::before,
+  .err-glitch::after {
+    animation: none;
+  }
+  .err-road {
+    animation: none;
+  }
+  .err-car {
+    animation: none;
+    left: 12%;
   }
 }
 
